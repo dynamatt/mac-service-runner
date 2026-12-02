@@ -34,6 +34,14 @@ final class ServiceStore: ObservableObject {
     private var watchers: [DispatchSourceFileSystemObject] = []
     private var reloadScheduled = false
 
+    /// Sample data for README screenshots. Reads and writes nothing on disk.
+    init(preview services: [ServiceConfig], states: [String: RunState]) {
+        configURL = URL(fileURLWithPath: "/dev/null")
+        logsURL = FileManager.default.temporaryDirectory
+        self.services = services
+        self.states = states
+    }
+
     init() {
         let home = FileManager.default.homeDirectoryForCurrentUser
         configURL = home.appendingPathComponent(".config/switchboard/services.yaml")

@@ -21,6 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)  // menu bar only, no Dock icon
+        if let directory = Screenshots.requestedDirectory {
+            Screenshots.render(to: directory)
+            NSApp.terminate(nil)
+            return
+        }
         store.startAutostartServices()
     }
 
