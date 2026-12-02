@@ -44,5 +44,4 @@ header.writeUInt32BE(body.length + 8, 4);
 
 const out = join(root, "Support/AppIcon.icns");
 writeFileSync(out, Buffer.concat([header, body]));
-writeFileSync(join(root, "Support/AppIcon-preview.png"), pngs.get(256));
 console.log(`Wrote ${out} (${Math.round((body.length + 8) / 1024)} KB)`);

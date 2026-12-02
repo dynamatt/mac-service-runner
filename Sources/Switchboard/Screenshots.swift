@@ -55,14 +55,16 @@ enum Screenshots {
         let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
         host.appearance = appearance
         let size = host.fittingSize
-        let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: size.width, height: size.height),
-                              styleMask: .borderless, backing: .buffered, defer: false)
+        let window = KeyWindow(contentRect: NSRect(x: -20000, y: -20000, width: size.width, height: size.height),
+                               styleMask: .borderless, backing: .buffered, defer: false)
         window.appearance = appearance
         window.isOpaque = false
         window.backgroundColor = .clear
         window.contentView = host
         host.frame = NSRect(origin: .zero, size: size)
-        window.orderFrontRegardless()
+        // Draw controls in their active style, as they are when the real menu is open.
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
         RunLoop.current.run(until: Date().addingTimeInterval(0.5))  // let SwiftUI lay out and draw
 
         let scale: CGFloat = 2
@@ -75,6 +77,12 @@ enum Screenshots {
         window.orderOut(nil)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
+}
+
+/// Borderless windows can't become key by default; the menu's window can.
+private final class KeyWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
 }
 
 /// The open menu hanging below a menu bar, on a plain desktop background.
