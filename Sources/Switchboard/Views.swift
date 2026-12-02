@@ -9,7 +9,7 @@ struct MenuBarLabel: View {
     var body: some View {
         let running = store.runningCount
         HStack(spacing: 3) {
-            Image(systemName: "switch.2")
+            Image(systemName: running > 0 ? "terminal.fill" : "terminal")
             if running > 0 { Text("\(running)") }
         }
         .accessibilityLabel("Switchboard, \(running) running")
@@ -35,7 +35,7 @@ struct MenuContent: View {
 
             if store.services.isEmpty {
                 VStack(spacing: 6) {
-                    Image(systemName: "switch.2").font(.title2).foregroundStyle(.secondary)
+                    Image(systemName: "terminal").font(.title2).foregroundStyle(.secondary)
                     Text("No services yet").font(.headline)
                     Button("Edit Config…") { store.openConfig() }
                 }

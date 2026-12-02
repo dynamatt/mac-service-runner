@@ -1,3 +1,5 @@
+<img src="Support/AppIcon-preview.png" width="96" align="right" alt="">
+
 # Switchboard
 
 A tiny macOS menu bar app that starts and stops your local services (web servers, notebooks, workers)
@@ -117,3 +119,4 @@ swift run         # run without building the .app (Launch at Login needs the .ap
 | `Sources/SwitchboardCore` | YAML parser and config model (Foundation only) |
 | `Sources/Switchboard` | Menu bar UI and process management |
 | `Support/Info.plist` | App bundle metadata (`LSUIElement` hides the Dock icon) |
+| `Support/AppIcon.svg` | App icon source. After editing, run `node scripts/make-icon.mjs` (needs Playwright) to rebuild `AppIcon.icns` |

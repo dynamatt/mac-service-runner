@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Switchboard app icon ("Live cursor"). Follows the macOS icon grid: 824 px body on a 1024 px canvas. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f343c"/>
+      <stop offset="1" stop-color="#111316"/>
+    </linearGradient>
+    <linearGradient id="cursor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5df07f"/>
+      <stop offset="1" stop-color="#22b54a"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.32"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-150%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="body">
+      <path d="M512 100C825 100 924 199 924 512S825 924 512 924 100 825 100 512 199 100 512 100Z"/>
+    </clipPath>
+  </defs>
+  <path filter="url(#shadow)" fill="#111316" d="M512 100C825 100 924 199 924 512S825 924 512 924 100 825 100 512 199 100 512 100Z"/>
+  <g clip-path="url(#body)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+    <rect x="100" y="100" width="824" height="6" fill="#ffffff" opacity="0.12"/>
+    <path d="M281 364L446 512L281 660" fill="none" stroke="#f2f2f7" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="512" y="611" width="231" height="66" rx="33" fill="#30d158" opacity="0.55" filter="url(#glow)"/>
+    <rect x="512" y="611" width="231" height="66" rx="33" fill="url(#cursor)"/>
+  </g>
+  <path fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="2" d="M512 100C825 100 924 199 924 512S825 924 512 924 100 825 100 512 199 100 512 100Z"/>
+</svg>
