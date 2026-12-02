@@ -301,7 +301,7 @@ final class ServiceStore: ObservableObject {
     func openConfig() {
         let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
         if NSWorkspace.shared.urlForApplication(toOpen: configURL) == nil {
-            NSWorkspace.shared.open([configURL], withApplicationAt: textEdit, configuration: .init())
+            NSWorkspace.shared.open([configURL], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
         } else {
             NSWorkspace.shared.open(configURL)
         }
