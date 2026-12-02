@@ -1,0 +1,94 @@
+# Switchboard
+
+A tiny macOS menu bar app that starts and stops your local services (web servers, notebooks, workers)
+from one YAML file. No Terminal window needed.
+
+```
+┌──────────────────────────────────────────┐
+│ ● Python web server            ⊕   (on ) │
+│   localhost:8000                         │
+│ ● Jupyter                      ⊕   (on ) │
+│   localhost:8888                         │
+│ ○ Worker                           ( off)│
+│   celery -A app worker                   │
+│ ──────────────────────────────────────── │
+│ Start All   Stop All                  ⚙  │
+└──────────────────────────────────────────┘
+  ⊕ open in browser   ⚙ config, logs, launch at login, quit
+```
+
+- Native SwiftUI `MenuBarExtra`: system switches, SF Symbols, materials, light and dark mode
+- No dependencies, no network access, no root helper, no Dock icon
+- Edits to the config file are picked up when you save
+
+## Install
+
+Requires macOS 13+ and the Swift toolchain (Xcode or `xcode-select --install`).
+
+```sh
+./scripts/build-app.sh --install    # builds build/Switchboard.app and copies it to /Applications
+```
+
+Then open the ⚙︎ menu and turn on **Launch at Login** if you want it at startup.
+
+## Configure
+
+The first launch creates `~/.config/switchboard/services.yaml`. Open it from ⚙︎ › **Edit Config…**.
+
+```yaml
+services:
+  - name: Python web server
+    command: python3 -m http.server 8000
+    port: 8000                      # adds a browser button for http://localhost:8000
+
+  - name: Jupyter
+    command: jupyter lab --no-browser --port 8888
+    url: http://localhost:8888/lab  # custom address instead of port
+    cwd: ~/notebooks
+    env: { PYTHONUNBUFFERED: "1" }
+    autostart: true
+
+  - name: Worker
+    command: celery -A app worker
+    cwd: ~/projects/app
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `name` | ✅ | Label in the menu. Must be unique |
+| `command` | ✅ | Run with your login shell (`$SHELL -l -c`), so your usual `PATH` works |
+| `port` | | Shows a browser button for `http://localhost:<port>` |
+| `url` | | Same, with a full `http(s)://` address. Use either `port` or `url` |
+| `cwd` | | Folder to run in. `~` allowed. Default: your home folder |
+| `env` | | Extra environment variables |
+| `autostart` | | `true` to start when Switchboard launches |
+
+Supported YAML: indented maps and lists, quoted strings, `#` comments, and one-line `{ }` / `[ ]`.
+Not supported: tabs, `|` / `>` blocks, anchors. Errors are shown in the menu with a line number.
+
+## How it behaves
+
+| | |
+|---|---|
+| Start | Each service runs in its own process group |
+| Stop | `SIGTERM` to the whole group, `SIGKILL` after 5 s |
+| Quit | Stops every service before exiting |
+| Logs | `~/Library/Logs/Switchboard/<name>.log`, owner-only, rotated at 10 MB. Right-click a service › **Show Log** |
+| Failures | Red dot and the exit code; right-click › **Show Log** for details |
+| Removed from config while running | Stays listed until you stop it |
+
+A command that detaches itself (for example `redis-server --daemonize yes`) leaves the process group, so
+Switchboard can't stop it. Run such programs in the foreground instead.
+
+## Develop
+
+```sh
+swift test        # YAML and config tests (also run on Linux)
+swift run         # run without building the .app (Launch at Login needs the .app)
+```
+
+| Path | Contents |
+|---|---|
+| `Sources/SwitchboardCore` | YAML parser and config model (Foundation only) |
+| `Sources/Switchboard` | Menu bar UI and process management |
+| `Support/Info.plist` | App bundle metadata (`LSUIElement` hides the Dock icon) |
