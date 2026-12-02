@@ -23,11 +23,36 @@ from one YAML file. No Terminal window needed.
 
 ## Install
 
-Requires macOS 13+ and the Swift toolchain (Xcode or `xcode-select --install`).
+Requires macOS 13+. Builds run on both Apple silicon and Intel.
+
+### Download a release
+
+1. Download `Switchboard-<version>.zip` from [Releases](../../releases).
+2. Check it was built by this repo's GitHub workflow (needs the [GitHub CLI](https://cli.github.com)):
+   ```sh
+   gh attestation verify Switchboard-<version>.zip --repo dynamatt/mac-service-runner
+   ```
+3. Unzip it and move `Switchboard.app` to Applications.
+4. The app has a GitHub signature but no Apple Developer ID, so macOS blocks the first launch. Either
+   open it once, then allow it in **System Settings › Privacy & Security › Open Anyway**, or run:
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/Switchboard.app
+   ```
+
+### Build from source
+
+Needs the Swift toolchain (`xcode-select --install`).
 
 ```sh
 ./scripts/build-app.sh --install    # builds build/Switchboard.app and copies it to /Applications
 ```
+
+### Releasing
+
+Push a tag such as `v0.1.0`. CI tests, builds a universal app, signs the zip and the executable with a
+[GitHub artifact attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations),
+and publishes a GitHub Release. Every other push uploads the build as a workflow artifact. Attestations
+need the repository to be public; CI won't publish a release without one.
 
 Then open the ⚙︎ menu and turn on **Launch at Login** if you want it at startup.
 

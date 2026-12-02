@@ -1,18 +1,70 @@
 name: Build
 
+# Every push: test, build a universal Switchboard.app, upload it as a workflow artifact.
+# Pushes to a public repo: also sign it with a GitHub artifact attestation (Sigstore).
+# Tags like v1.2.0: also publish a GitHub Release with the signed zip.
+
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  macos:
+  build:
     runs-on: macos-15
+    permissions:
+      contents: write      # create releases on tags
+      id-token: write      # request the OIDC token used for signing
+      attestations: write  # store the attestation
+    env:
+      IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      CAN_ATTEST: ${{ github.event_name == 'push' && !github.event.repository.private }}
     steps:
       - uses: actions/checkout@v4
+
       - name: Test
         run: swift test
-      - name: Build app bundle
-        run: ./scripts/build-app.sh
+
+      - name: Build universal app
+        run: |
+          if [[ "$IS_TAG" == "true" ]]; then
+            export VERSION="${GITHUB_REF_NAME#v}"
+            NAME="Switchboard-$VERSION"
+          else
+            NAME="Switchboard-${GITHUB_SHA::7}"
+          fi
+          ./scripts/build-app.sh --universal
+          mkdir dist
+          ditto -c -k --keepParent build/Switchboard.app "dist/$NAME.zip"
+          shasum -a 256 dist/*.zip | tee dist/SHA256SUMS.txt
+
+      - name: Sign with GitHub artifact attestation
+        if: env.CAN_ATTEST == 'true'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.zip
+            build/Switchboard.app/Contents/MacOS/Switchboard
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: switchboard
+          path: dist/
+          if-no-files-found: error
+
+      - name: Refuse to release unsigned builds
+        if: env.IS_TAG == 'true' && env.CAN_ATTEST != 'true'
+        run: |
+          echo "::error::Releases must be signed. Artifact attestations need a public repository."
+          exit 1
+
+      - name: Publish release
+        if: env.IS_TAG == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Switchboard ${GITHUB_REF_NAME#v}" --generate-notes
