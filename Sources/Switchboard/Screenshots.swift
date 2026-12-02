@@ -52,7 +52,9 @@ enum Screenshots {
     /// Draws a view in an off-screen window at 2x and saves it as PNG.
     private static func write<V: View>(_ view: V, dark: Bool, to url: URL) {
         let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
+        let host = NSHostingView(rootView: view
+            .environment(\.colorScheme, dark ? .dark : .light)
+            .environment(\.controlActiveState, .key))
         host.appearance = appearance
         let size = host.fittingSize
         let window = KeyWindow(contentRect: NSRect(x: -20000, y: -20000, width: size.width, height: size.height),
@@ -83,6 +85,9 @@ enum Screenshots {
 private final class KeyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+    // CI runners have no focused user session, so report "active" ourselves.
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
 }
 
 /// The open menu hanging below a menu bar, on a plain desktop background.
