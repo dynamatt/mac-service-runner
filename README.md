@@ -1,23 +1,26 @@
-<img src="Support/AppIcon-preview.png" width="96" align="right" alt="">
+<img src="docs/screenshots/icon.png" width="112" align="right" alt="Switchboard app icon">
 
 # Switchboard
 
 A tiny macOS menu bar app that starts and stops your local services (web servers, notebooks, workers)
 from one YAML file. No Terminal window needed.
 
-```
-┌──────────────────────────────────────────┐
-│ ● Python web server            ⊕   (on ) │
-│   localhost:8000                         │
-│ ● Jupyter                      ⊕   (on ) │
-│   localhost:8888                         │
-│ ○ Worker                           ( off)│
-│   celery -A app worker                   │
-│ ──────────────────────────────────────── │
-│ Start All   Stop All                  ⚙  │
-└──────────────────────────────────────────┘
-  ⊕ open in browser   ⚙ config, logs, launch at login, quit
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menu-dark.png">
+  <img src="docs/screenshots/menu-light.png" width="620" alt="The Switchboard menu open below the menu bar: Docs site and Jupyter Lab running with browser buttons, Frontend failed with exit code 1, Redis stopped, and Start All, Stop All and settings at the bottom">
+</picture>
+
+Click the <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-dark.png"><img src="docs/screenshots/menubar-light.png" height="26" align="absmiddle" alt="terminal icon with a count of 2"></picture> icon in the menu bar. It shows how many services are running.
+
+| In the menu | Does |
+|---|---|
+| Switch | Starts or stops the service |
+| Compass button | Opens the service's `port` or `url` in your browser (while running) |
+| Dot | Green running, red failed (with the exit code), grey stopped |
+| Right-click a service | Restart, Open in Browser, Show Log, Copy Command |
+| ⚙ | Edit Config, Reload Config, Show Logs in Finder, Launch at Login, Quit |
+
+Screenshots are rendered by the app itself on macOS in CI (`Switchboard --screenshots <dir>`), using sample services.
 
 - Native SwiftUI `MenuBarExtra`: system switches, SF Symbols, materials, light and dark mode
 - No dependencies, no network access, no root helper, no Dock icon
