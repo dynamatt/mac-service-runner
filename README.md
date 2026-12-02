@@ -35,7 +35,7 @@ Requires macOS 13+. Builds run on both Apple silicon and Intel.
 1. Download `Switchboard-<version>.zip` from [Releases](../../releases).
 2. Check it was built by this repo's GitHub workflow (needs the [GitHub CLI](https://cli.github.com)):
    ```sh
-   gh attestation verify Switchboard-<version>.zip --repo dynamatt/mac-service-runner
+   gh attestation verify Switchboard-<version>.zip --repo dynamatt/switchboard
    ```
 3. Unzip it and move `Switchboard.app` to Applications.
 4. The app has a GitHub signature but no Apple Developer ID, so macOS blocks the first launch. Either
